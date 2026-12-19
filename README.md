@@ -26,7 +26,7 @@
 | `internal/controller/gui/{login,product,order}` | окна по сущностям |
 | `internal/controller/gui/ui` | общее: тема, виджеты, окно с диалогами |
 | `pkg/postgres`, `pkg/imaging` | пул соединений, уменьшение картинок |
-| `migrations` | схема и начальные данные; встроены в программу, применяются при запуске (`internal/app/migrate.go`, golang-migrate) |
+| `migrations` | схема и начальные данные; применяются при запуске (`internal/app/migrate.go`, golang-migrate) |
 | `sqlc.yaml` | настройки генерации кода запросов |
 | `images` | фото товаров, логотип, заглушка |
 
@@ -43,9 +43,9 @@ make run
 
 Миграции применяет сам `make run`.
 
-`make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images`, `make db-down` удаляет базу.
+`make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images` и `migrations`, `make db-down` удаляет базу.
 
 Запросы меняют в `internal/repo/persistent/*/queries`, затем выполняют `sqlc generate`. Новая миграция — файлы `migrations/<время>_<имя>.up.sql` и `.down.sql`.
 
-Fyne использует cgo, `Makefile` включает его и выбирает SDK macOS 15. Готовая сборка для Windows лежит в `release/ShoeStore-win-x64.zip`: `ShoeStore.exe` запускают рядом с папкой `images`.
+Fyne использует cgo, `Makefile` включает его и выбирает SDK macOS 15. Готовая сборка для Windows лежит в `release/ShoeStore-win-x64.zip`: `ShoeStore.exe` запускают рядом с папками `images` и `migrations`.
 

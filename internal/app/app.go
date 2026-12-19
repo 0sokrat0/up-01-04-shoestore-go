@@ -33,7 +33,7 @@ func Run(cfg config.Config) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), connectTimeout)
 	defer cancel()
-	err := Migrate(cfg.DSN)
+	err := Migrate(cfg.DSN, cfg.MigrationsDir)
 	var pool *pgxpool.Pool
 	if err == nil {
 		pool, err = postgres.Open(ctx, cfg.DSN)

@@ -17,7 +17,7 @@ build-win:
 
 release: build-win
 	mkdir -p release && rm -f release/ShoeStore-win-x64.zip
-	cp -r images bin/images && cd bin && zip -qr ../release/ShoeStore-win-x64.zip ShoeStore.exe images; rm -rf bin/images
+	cp -r images migrations bin/ && cd bin && zip -qr ../release/ShoeStore-win-x64.zip ShoeStore.exe images migrations; rm -rf bin/images bin/migrations
 
 generate:
 	sqlc generate
