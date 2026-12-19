@@ -1,4 +1,4 @@
-package gui
+package ui
 
 import (
 	"image/color"
@@ -10,13 +10,13 @@ import (
 )
 
 var (
-	colorAdditional  = color.NRGBA{R: 0x7F, G: 0xFF, B: 0x00, A: 0xFF}
-	colorAccent      = color.NRGBA{R: 0x00, G: 0xFA, B: 0x9A, A: 0xFF}
-	colorBigDiscount = color.NRGBA{R: 0x2E, G: 0x8B, B: 0x57, A: 0xFF}
-	colorOutOfStock  = color.NRGBA{R: 0xAD, G: 0xD8, B: 0xE6, A: 0xFF}
-	colorWhite       = color.White
-	colorBlack       = color.Black
-	colorRed         = color.NRGBA{R: 0xFF, A: 0xFF}
+	ColorAdditional  = color.NRGBA{R: 0x7F, G: 0xFF, B: 0x00, A: 0xFF}
+	ColorAccent      = color.NRGBA{R: 0x00, G: 0xFA, B: 0x9A, A: 0xFF}
+	ColorBigDiscount = color.NRGBA{R: 0x2E, G: 0x8B, B: 0x57, A: 0xFF}
+	ColorOutOfStock  = color.NRGBA{R: 0xAD, G: 0xD8, B: 0xE6, A: 0xFF}
+	ColorWhite       = color.White
+	ColorBlack       = color.Black
+	ColorRed         = color.NRGBA{R: 0xFF, A: 0xFF}
 )
 
 type styleTheme struct {
@@ -31,13 +31,13 @@ func NewTheme() fyne.Theme {
 func (t *styleTheme) Color(name fyne.ThemeColorName, _ fyne.ThemeVariant) color.Color {
 	switch name {
 	case theme.ColorNamePrimary:
-		return colorAccent
+		return ColorAccent
 	case theme.ColorNameForegroundOnPrimary:
-		return colorBlack
+		return ColorBlack
 	case theme.ColorNameBackground, theme.ColorNameInputBackground, theme.ColorNameOverlayBackground, theme.ColorNameMenuBackground:
-		return colorWhite
+		return ColorWhite
 	case theme.ColorNameForeground:
-		return colorBlack
+		return ColorBlack
 	}
 	return t.Theme.Color(name, theme.VariantLight)
 }

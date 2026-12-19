@@ -22,7 +22,10 @@
 | `internal/usecase/{auth,product,order,lookup}` | бизнес-логика по сущностям: проверка ввода, права ролей |
 | `internal/repo/persistent/*` | репозитории PostgreSQL: `queries/*.sql` и код `db/`, сгенерированный sqlc |
 | `internal/repo/photo` | фото товаров в папке |
-| `internal/controller/gui` | окна Fyne |
+| `internal/controller/gui` | главное окно Fyne и связка страниц |
+| `internal/controller/gui/{login,product,order}` | окна по сущностям |
+| `internal/controller/gui/ui` | общее: тема, виджеты, окно с диалогами |
+| `internal/controller/gui/guitest` | заготовки для тестов окон |
 | `pkg/postgres`, `pkg/imaging` | пул соединений, уменьшение картинок |
 | `migrations` | схема и начальные данные (golang-migrate) |
 | `sqlc.yaml` | настройки генерации кода запросов |

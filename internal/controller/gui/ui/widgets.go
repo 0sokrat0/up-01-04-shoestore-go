@@ -1,4 +1,4 @@
-package gui
+package ui
 
 import (
 	"image/color"
@@ -14,29 +14,29 @@ const (
 	selectionWidth  = 3
 )
 
-func newButton(text string, tapped func()) *widget.Button {
+func NewButton(text string, tapped func()) *widget.Button {
 	button := widget.NewButton(text, tapped)
 	button.Importance = widget.HighImportance
 	return button
 }
 
-func newBoldLabel(text string) *widget.Label {
+func NewBoldLabel(text string) *widget.Label {
 	label := widget.NewLabelWithStyle(text, fyne.TextAlignLeading, fyne.TextStyle{Bold: true})
 	label.Wrapping = fyne.TextWrapWord
 	return label
 }
 
-func newWrappedLabel(text string) *widget.Label {
+func NewWrappedLabel(text string) *widget.Label {
 	label := widget.NewLabel(text)
 	label.Wrapping = fyne.TextWrapWord
 	return label
 }
 
-func background(fill color.Color, content fyne.CanvasObject) fyne.CanvasObject {
+func Background(fill color.Color, content fyne.CanvasObject) fyne.CanvasObject {
 	return container.NewStack(canvas.NewRectangle(fill), content)
 }
 
-type selectable struct {
+type Selectable struct {
 	widget.BaseWidget
 	fill     *canvas.Rectangle
 	frame    *canvas.Rectangle
@@ -45,40 +45,40 @@ type selectable struct {
 	onOpen   func()
 }
 
-func newSelectable(fill color.Color, content fyne.CanvasObject, onSelect, onOpen func()) *selectable {
-	row := &selectable{
+func NewSelectable(fill color.Color, content fyne.CanvasObject, onSelect, onOpen func()) *Selectable {
+	row := &Selectable{
 		fill:     canvas.NewRectangle(fill),
 		frame:    canvas.NewRectangle(color.Transparent),
 		content:  content,
 		onSelect: onSelect,
 		onOpen:   onOpen,
 	}
-	row.frame.StrokeColor = colorBlack
+	row.frame.StrokeColor = ColorBlack
 	row.frame.StrokeWidth = 1
 	row.ExtendBaseWidget(row)
 	return row
 }
 
-func (r *selectable) setSelected(selected bool) {
+func (r *Selectable) SetSelected(selected bool) {
 	if selected {
-		r.frame.StrokeColor, r.frame.StrokeWidth = colorBlack, selectionWidth
+		r.frame.StrokeColor, r.frame.StrokeWidth = ColorBlack, selectionWidth
 	} else {
-		r.frame.StrokeColor, r.frame.StrokeWidth = colorBlack, 1
+		r.frame.StrokeColor, r.frame.StrokeWidth = ColorBlack, 1
 	}
 	r.frame.Refresh()
 }
 
-func (r *selectable) Tapped(*fyne.PointEvent) { r.onSelect() }
+func (r *Selectable) Tapped(*fyne.PointEvent) { r.onSelect() }
 
-func (r *selectable) DoubleTapped(*fyne.PointEvent) { r.onOpen() }
+func (r *Selectable) DoubleTapped(*fyne.PointEvent) { r.onOpen() }
 
-func (r *selectable) CreateRenderer() fyne.WidgetRenderer {
+func (r *Selectable) CreateRenderer() fyne.WidgetRenderer {
 	return widget.NewSimpleRenderer(container.NewStack(r.fill, r.frame, container.NewPadded(r.content)))
 }
 
-func bordered(content fyne.CanvasObject) fyne.CanvasObject {
+func Bordered(content fyne.CanvasObject) fyne.CanvasObject {
 	frame := canvas.NewRectangle(color.Transparent)
-	frame.StrokeColor = colorBlack
+	frame.StrokeColor = ColorBlack
 	frame.StrokeWidth = 1
 	return container.NewStack(frame, container.NewPadded(content))
 }
@@ -98,9 +98,13 @@ func (l strikeLayout) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	return objects[0].MinSize()
 }
 
-func newStruckText(text string, textColor color.Color) fyne.CanvasObject {
+func NewStruckText(text string, textColor color.Color) fyne.CanvasObject {
 	label := canvas.NewText(text, textColor)
 	label.TextStyle = fyne.TextStyle{Bold: true}
 	line := canvas.NewRectangle(textColor)
 	return container.New(strikeLayout{line: line}, label, line)
+}
+
+func Labeled(caption string, field fyne.CanvasObject) fyne.CanvasObject {
+	return container.NewBorder(nil, nil, widget.NewLabel(caption), nil, field)
 }

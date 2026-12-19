@@ -10,7 +10,7 @@ run:
 	go run ./cmd/app
 
 test:
-	go test ./...
+	go test -p 1 ./...
 
 build:
 	go build -o bin/ShoeStore ./cmd/app

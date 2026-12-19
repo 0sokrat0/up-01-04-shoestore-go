@@ -1,4 +1,3 @@
-// Package lookup reads the contents of the drop-down lists from PostgreSQL.
 package lookup
 
 import (

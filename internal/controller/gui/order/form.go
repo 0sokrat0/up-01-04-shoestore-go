@@ -1,4 +1,4 @@
-package gui
+package order
 
 import (
 	"context"
@@ -7,11 +7,12 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
 
+	"shoestore/internal/controller/gui/ui"
 	"shoestore/internal/entity"
 )
 
-type orderForm struct {
-	app         *App
+type Form struct {
+	*Pages
 	order       *entity.Order // nil when an order is added
 	composition *widget.Entry
 	ordered     *widget.Entry
@@ -20,11 +21,11 @@ type orderForm struct {
 	pickup      *widget.Select
 }
 
-func (a *App) showOrderForm(order *entity.Order) *orderForm {
-	f := &orderForm{app: a, order: order}
+func (pg *Pages) ShowForm(order *entity.Order) *Form {
+	f := &Form{Pages: pg, order: order}
 	f.composition, f.ordered, f.deliver = newOrderEntries()
-	f.status = newOptionSelect(a.lookups.Statuses)
-	f.pickup = newOptionSelect(a.lookups.PickupPoints)
+	f.status = ui.NewOptionSelect(pg.shell.Lookups.Statuses)
+	f.pickup = ui.NewOptionSelect(pg.shell.Lookups.PickupPoints)
 
 	title := "Добавление заказа"
 	if order == nil {
@@ -34,8 +35,8 @@ func (a *App) showOrderForm(order *entity.Order) *orderForm {
 		f.composition.SetText(composition(order.Lines))
 		f.ordered.SetText(order.OrderedOn.Format(uiDateLayout))
 		f.deliver.SetText(order.DeliverOn.Format(uiDateLayout))
-		f.status.SetSelected(titleOf(a.lookups.Statuses, order.StatusID))
-		f.pickup.SetSelected(titleOf(a.lookups.PickupPoints, order.PickupPointID))
+		f.status.SetSelected(ui.TitleOf(pg.shell.Lookups.Statuses, order.StatusID))
+		f.pickup.SetSelected(ui.TitleOf(pg.shell.Lookups.PickupPoints, order.PickupPointID))
 	}
 
 	form := widget.NewForm(
@@ -45,25 +46,25 @@ func (a *App) showOrderForm(order *entity.Order) *orderForm {
 		widget.NewFormItem("Дата заказа", f.ordered),
 		widget.NewFormItem("Дата выдачи", f.deliver),
 	)
-	buttons := container.NewHBox(newButton("Сохранить", f.save), newButton("Назад", a.backToOrders))
-	a.setPage(title, a.header(title, a.backToOrders), container.NewPadded(container.NewVBox(form, buttons)))
+	buttons := container.NewHBox(ui.NewButton("Сохранить", f.save), ui.NewButton("Назад", pg.back))
+	pg.shell.SetPage(title, pg.shell.Header(title, pg.back), container.NewPadded(container.NewVBox(form, buttons)))
 	return f
 }
 
-func (f *orderForm) save() {
+func (f *Form) save() {
 	input := entity.OrderInput{
 		Composition:   f.composition.Text,
-		StatusID:      optionID(f.app.lookups.Statuses, f.status.Selected),
-		PickupPointID: optionID(f.app.lookups.PickupPoints, f.pickup.Selected),
+		StatusID:      ui.OptionID(f.shell.Lookups.Statuses, f.status.Selected),
+		PickupPointID: ui.OptionID(f.shell.Lookups.PickupPoints, f.pickup.Selected),
 		OrderedOn:     isoDate(f.ordered.Text),
 		DeliverOn:     isoDate(f.deliver.Text),
 	}
 	if f.order != nil {
 		input.ID = f.order.ID
 	}
-	err := f.app.uc.Orders.Save(context.Background(), f.app.user, input)
-	if f.app.report("Проверьте данные", err) {
-		f.app.showOrders()
+	err := f.uc.Save(context.Background(), f.shell.User, input)
+	if f.shell.Report("Проверьте данные", err) {
+		f.ShowList()
 	}
 }
 

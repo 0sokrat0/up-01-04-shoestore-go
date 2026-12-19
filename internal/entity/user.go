@@ -1,5 +1,3 @@
-// Package entity holds the business objects of the shop. It depends on
-// nothing else in the project.
 package entity
 
 const (
