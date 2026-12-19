@@ -10,9 +10,13 @@ import (
 
 	"shoestore/config"
 	"shoestore/internal/controller/gui"
+	"shoestore/internal/repo/persistent/lookup"
+	"shoestore/internal/repo/persistent/order"
+	"shoestore/internal/repo/persistent/product"
+	"shoestore/internal/repo/persistent/user"
+	"shoestore/internal/repo/photo"
 	"shoestore/internal/usecase"
-	"shoestore/internal/usecase/repo"
-	"shoestore/pkg/mssql"
+	"shoestore/pkg/postgres"
 )
 
 const (
@@ -27,7 +31,7 @@ func Run(cfg config.Config) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), connectTimeout)
 	defer cancel()
-	db, err := mssql.Open(ctx, cfg.DSN)
+	db, err := postgres.Open(ctx, cfg.DSN)
 	if err != nil {
 		gui.ShowFailure(guiApp, err)
 		guiApp.Run()
@@ -35,12 +39,12 @@ func Run(cfg config.Config) {
 	}
 	defer db.Close()
 
-	photos := repo.NewPhotoFolder(cfg.ImagesDir)
+	photos := photo.NewFolder(cfg.ImagesDir)
 	window := gui.New(guiApp, gui.UseCases{
-		Auth:     usecase.NewAuth(repo.NewUsers(db)),
-		Products: usecase.NewProducts(repo.NewProducts(db), photos),
-		Orders:   usecase.NewOrders(repo.NewOrders(db)),
-		Lookups:  usecase.NewLookups(repo.NewLookups(db)),
+		Auth:     usecase.NewAuth(user.Users{DB: db}),
+		Products: usecase.NewProducts(product.Products{DB: db}, photos),
+		Orders:   usecase.NewOrders(order.Orders{DB: db}),
+		Lookups:  usecase.NewLookups(lookup.Lookups{DB: db}),
 	}, filepath.Join(cfg.ImagesDir, logoName))
 
 	window.Window().Show()

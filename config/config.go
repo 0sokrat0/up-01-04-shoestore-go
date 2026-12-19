@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	// defaultDSN is the local SQL Server container used for the practical work.
-	defaultDSN = "sqlserver://sa:UpLab2026%21x@127.0.0.1:1433?database=ShoeStore&TrustServerCertificate=true"
+	// defaultDSN is the local PostgreSQL container from docker-compose.yml.
+	defaultDSN = "postgres://shoe:shoe_dev@127.0.0.1:5440/shoestore?sslmode=disable"
 	imagesName = "images"
 )
 

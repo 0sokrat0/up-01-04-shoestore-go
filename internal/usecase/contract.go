@@ -8,7 +8,7 @@ import (
 )
 
 // Repositories used by the use cases. Their implementations live in
-// the repo package.
+// internal/repo.
 type (
 	// UserRepo finds users.
 	UserRepo interface {

@@ -1,0 +1,12 @@
+DELETE FROM order_item;
+DELETE FROM customer_order;
+DELETE FROM order_status;
+DELETE FROM pickup_point;
+DELETE FROM product_size;
+DELETE FROM product;
+DELETE FROM category;
+DELETE FROM manufacturer;
+DELETE FROM supplier;
+DELETE FROM unit;
+DELETE FROM app_user;
+DELETE FROM role;

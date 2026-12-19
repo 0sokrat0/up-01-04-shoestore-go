@@ -13,13 +13,17 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"shoestore/internal/entity"
+	"shoestore/internal/repo/persistent/lookup"
+	"shoestore/internal/repo/persistent/order"
+	"shoestore/internal/repo/persistent/product"
+	"shoestore/internal/repo/persistent/user"
+	"shoestore/internal/repo/photo"
 	"shoestore/internal/usecase"
-	"shoestore/internal/usecase/repo"
-	"shoestore/pkg/mssql"
+	"shoestore/pkg/postgres"
 )
 
 const (
-	testDSN     = "sqlserver://sa:UpLab2026%21x@127.0.0.1:1433?database=ShoeStore&TrustServerCertificate=true"
+	testDSN     = "postgres://shoe:shoe_dev@127.0.0.1:5440/shoestore?sslmode=disable"
 	imagesDir   = "../../../images"
 	adminLogin  = "94d5ous@gmail.com"
 	adminSecret = "uzWC67"
@@ -31,20 +35,20 @@ func newTestApp(t *testing.T) *App {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	db, err := mssql.Open(ctx, testDSN)
+	db, err := postgres.Open(ctx, testDSN)
 	if err != nil {
 		t.Skipf("database is not available: %v", err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(db.Close)
 
 	fyneApp := test.NewApp()
 	fyneApp.Settings().SetTheme(NewTheme())
-	photos := repo.NewPhotoFolder(imagesDir)
+	photos := photo.NewFolder(imagesDir)
 	uc := UseCases{
-		Auth:     usecase.NewAuth(repo.NewUsers(db)),
-		Products: usecase.NewProducts(repo.NewProducts(db), photos),
-		Orders:   usecase.NewOrders(repo.NewOrders(db)),
-		Lookups:  usecase.NewLookups(repo.NewLookups(db)),
+		Auth:     usecase.NewAuth(user.Users{DB: db}),
+		Products: usecase.NewProducts(product.Products{DB: db}, photos),
+		Orders:   usecase.NewOrders(order.Orders{DB: db}),
+		Lookups:  usecase.NewLookups(lookup.Lookups{DB: db}),
 	}
 	return New(fyneApp, uc, filepath.Join(imagesDir, "icon.png"))
 }

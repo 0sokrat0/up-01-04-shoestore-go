@@ -1,0 +1,34 @@
+version: '2'
+sql:
+- engine: postgresql
+  schema: migrations
+  queries: internal/repo/persistent/user/queries
+  gen:
+    go:
+      package: db
+      out: internal/repo/persistent/user/db
+      sql_package: pgx/v5
+- engine: postgresql
+  schema: migrations
+  queries: internal/repo/persistent/product/queries
+  gen:
+    go:
+      package: db
+      out: internal/repo/persistent/product/db
+      sql_package: pgx/v5
+- engine: postgresql
+  schema: migrations
+  queries: internal/repo/persistent/order/queries
+  gen:
+    go:
+      package: db
+      out: internal/repo/persistent/order/db
+      sql_package: pgx/v5
+- engine: postgresql
+  schema: migrations
+  queries: internal/repo/persistent/lookup/queries
+  gen:
+    go:
+      package: db
+      out: internal/repo/persistent/lookup/db
+      sql_package: pgx/v5

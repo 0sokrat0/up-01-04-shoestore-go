@@ -20,23 +20,28 @@
 | `internal/app` | сборка зависимостей и запуск |
 | `internal/entity` | сущности: пользователь, товар, заказ |
 | `internal/usecase` | бизнес-логика, проверка ввода, права ролей |
-| `internal/usecase/repo` | работа с SQL Server и папкой фото |
+| `internal/repo/persistent/*` | репозитории PostgreSQL: `queries/*.sql` и код `db/`, сгенерированный sqlc |
+| `internal/repo/photo` | фото товаров в папке |
 | `internal/controller/gui` | окна Fyne |
-| `pkg/mssql`, `pkg/imaging` | подключение к БД, уменьшение картинок |
-| `db/shoe_store.sql` | скрипт базы данных |
+| `pkg/postgres`, `pkg/imaging` | пул соединений, уменьшение картинок |
+| `migrations` | схема и начальные данные (golang-migrate) |
+| `sqlc.yaml` | настройки генерации кода запросов |
 | `images` | фото товаров, логотип, заглушка |
 
 Зависимости направлены внутрь: `gui` знает только интерфейсы `usecase`, а `usecase` не знает ни про SQL, ни про Fyne.
 
 ## Запуск и сборка
 
-Нужны SQL Server с базой `ShoeStore` (скрипт `db/shoe_store.sql`) и Go 1.26 или новее. Строка подключения по умолчанию указывает на `127.0.0.1:1433`; её можно задать переменной `SHOESTORE_DSN`, папку с картинками — `SHOESTORE_IMAGES`.
+Нужны Docker и Go 1.26 или новее. База поднимается вместе с миграциями; строку подключения по умолчанию можно заменить переменной `SHOESTORE_DSN`, папку с картинками — `SHOESTORE_IMAGES`.
 
 ```bash
+docker compose up -d --wait db && docker compose run --rm migrate
 go run ./cmd/app
 go test ./...
 ```
 
+Запросы меняют в `internal/repo/persistent/*/queries`, затем выполняют `sqlc generate`. Новая миграция — файлы `migrations/<время>_<имя>.up.sql` и `.down.sql`.
+
 Fyne использует cgo. Сборка для Windows на macOS: `CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -ldflags "-H=windowsgui -s -w" -o ShoeStore.exe ./cmd/app`. Готовая сборка лежит в `release/ShoeStore-win-x64.zip`: `ShoeStore.exe` запускают рядом с папкой `images`.
 
-Тесты репозиториев и окон обращаются к базе и пропускаются, если она недоступна.
+Тесты репозиториев и окон идут на базе из `docker-compose.yml` и пропускаются, если она недоступна.

@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shoe
+      POSTGRES_PASSWORD: shoe_dev
+      POSTGRES_DB: shoestore
+    ports:
+    - 127.0.0.1:5440:5432
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U shoe -d shoestore]
+      interval: 2s
+      retries: 15
+  migrate:
+    image: migrate/migrate:v4.18.3
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+    - ./migrations:/migrations:ro
+    command: [-path, /migrations, -database, 'postgres://shoe:shoe_dev@db:5432/shoestore?sslmode=disable', up]
