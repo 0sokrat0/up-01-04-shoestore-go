@@ -4,7 +4,7 @@ export SDKROOT ?= /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk
 
 WIN_CC = x86_64-w64-mingw32-gcc
 
-.PHONY: run test build build-win generate db-up db-down migrate-up migrate-down release
+.PHONY: run test build build-win generate db-up db-down migrate release
 
 run:
 	go run ./cmd/app
@@ -27,13 +27,10 @@ generate:
 
 db-up:
 	docker compose up -d --wait db
-	docker compose run --rm migrate
+	go run ./cmd/migrate
 
 db-down:
 	docker compose down -v
 
-migrate-up:
-	docker compose run --rm migrate
-
-migrate-down:
-	docker compose run --rm migrate -path /migrations -database postgres://shoe:shoe_dev@db:5432/shoestore?sslmode=disable down -all
+migrate:
+	go run ./cmd/migrate

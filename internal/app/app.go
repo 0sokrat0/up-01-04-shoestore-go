@@ -6,10 +6,19 @@ import (
 	"time"
 
 	fyneapp "fyne.io/fyne/v2/app"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"shoestore/config"
 	"shoestore/internal/controller/gui"
+	lookuprepo "shoestore/internal/repo/persistent/lookup"
+	orderrepo "shoestore/internal/repo/persistent/order"
+	productrepo "shoestore/internal/repo/persistent/product"
+	userrepo "shoestore/internal/repo/persistent/user"
 	"shoestore/internal/repo/photo"
+	"shoestore/internal/usecase/auth"
+	"shoestore/internal/usecase/lookup"
+	"shoestore/internal/usecase/order"
+	"shoestore/internal/usecase/product"
 	"shoestore/pkg/postgres"
 )
 
@@ -24,7 +33,11 @@ func Run(cfg config.Config) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), connectTimeout)
 	defer cancel()
-	pool, err := postgres.Open(ctx, cfg.DSN)
+	err := Migrate(cfg.DSN)
+	var pool *pgxpool.Pool
+	if err == nil {
+		pool, err = postgres.Open(ctx, cfg.DSN)
+	}
 	if err != nil {
 		gui.ShowFailure(guiApp, err)
 		guiApp.Run()
@@ -32,8 +45,13 @@ func Run(cfg config.Config) {
 	}
 	defer pool.Close()
 
-	useCases := newUseCases(pool, photo.NewFolder(cfg.ImagesDir))
-	window := gui.New(guiApp, useCases, filepath.Join(cfg.ImagesDir, logoName))
+	photos := photo.NewFolder(cfg.ImagesDir)
+	window := gui.New(guiApp, gui.UseCases{
+		Auth:     auth.New(userrepo.New(pool)),
+		Products: product.New(productrepo.New(pool), photos),
+		Orders:   order.New(orderrepo.New(pool)),
+		Lookups:  lookup.New(lookuprepo.New(pool)),
+	}, filepath.Join(cfg.ImagesDir, logoName))
 
 	window.Window().Show()
 	guiApp.Run()

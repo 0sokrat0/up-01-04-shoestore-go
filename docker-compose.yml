@@ -14,13 +14,5 @@ services:
       test: [CMD-SHELL, pg_isready -U shoe -d shoestore]
       interval: 2s
       retries: 15
-  migrate:
-    image: migrate/migrate:v4.18.3
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-    - ./migrations:/migrations:ro
-    command: [-path, /migrations, -database, 'postgres://shoe:shoe_dev@db:5432/shoestore?sslmode=disable', up]
 volumes:
   pgdata:

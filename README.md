@@ -27,7 +27,7 @@
 | `internal/controller/gui/ui` | общее: тема, виджеты, окно с диалогами |
 | `internal/controller/gui/guitest` | заготовки для тестов окон |
 | `pkg/postgres`, `pkg/imaging` | пул соединений, уменьшение картинок |
-| `migrations` | схема и начальные данные (golang-migrate) |
+| `migrations` | схема и начальные данные; встроены в программу, применяются при запуске (`internal/app/migrate.go`, golang-migrate) |
 | `sqlc.yaml` | настройки генерации кода запросов |
 | `images` | фото товаров, логотип, заглушка |
 
@@ -43,7 +43,7 @@ make run
 make test
 ```
 
-`make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images`, `make db-down` удаляет базу.
+`make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images`, `make migrate` применяет миграции вручную, `make db-down` удаляет базу.
 
 Запросы меняют в `internal/repo/persistent/*/queries`, затем выполняют `sqlc generate`. Новая миграция — файлы `migrations/<время>_<имя>.up.sql` и `.down.sql`.
 
