@@ -48,10 +48,10 @@ func newTestApp(t *testing.T) *App {
 	fyneApp.Settings().SetTheme(NewTheme())
 	photos := photo.NewFolder(imagesDir)
 	uc := UseCases{
-		Auth:     auth.New(userrepo.Users{DB: db}),
-		Products: product.New(productrepo.Products{DB: db}, photos),
-		Orders:   order.New(orderrepo.Orders{DB: db}),
-		Lookups:  lookup.New(lookuprepo.Lookups{DB: db}),
+		Auth:     auth.New(userrepo.New(db)),
+		Products: product.New(productrepo.New(db), photos),
+		Orders:   order.New(orderrepo.New(db)),
+		Lookups:  lookup.New(lookuprepo.New(db)),
 	}
 	return New(fyneApp, uc, filepath.Join(imagesDir, "icon.png"))
 }

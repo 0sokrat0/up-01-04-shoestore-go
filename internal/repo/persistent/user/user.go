@@ -13,10 +13,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Users struct{ DB *pgxpool.Pool }
+type Users struct{ queries *db.Queries }
 
-func (r Users) FindByCredentials(ctx context.Context, login, password string) (*entity.User, error) {
-	row, err := db.New(r.DB).FindByCredentials(ctx, db.FindByCredentialsParams{Login: login, Password: password})
+func New(pool *pgxpool.Pool) *Users { return &Users{queries: db.New(pool)} }
+
+func (r *Users) FindByCredentials(ctx context.Context, login, password string) (*entity.User, error) {
+	row, err := r.queries.FindByCredentials(ctx, db.FindByCredentialsParams{Login: login, Password: password})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, entity.ErrNotFound
 	}

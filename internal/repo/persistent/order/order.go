@@ -17,12 +17,17 @@ import (
 // The first code of an empty table is 901.
 const lastPickupCode = 900
 
-type Orders struct{ DB *pgxpool.Pool }
+type Orders struct {
+	pool    *pgxpool.Pool
+	queries *db.Queries
+}
+
+func New(pool *pgxpool.Pool) *Orders { return &Orders{pool: pool, queries: db.New(pool)} }
 
 func date(t time.Time) pgtype.Date { return pgtype.Date{Time: t, Valid: true} }
 
-func (r Orders) List(ctx context.Context) ([]entity.Order, error) {
-	q := db.New(r.DB)
+func (r *Orders) List(ctx context.Context) ([]entity.Order, error) {
+	q := r.queries
 	rows, err := q.List(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query orders: %w", err)
@@ -50,8 +55,8 @@ func (r Orders) List(ctx context.Context) ([]entity.Order, error) {
 	return orders, nil
 }
 
-func (r Orders) Save(ctx context.Context, data entity.OrderData) error {
-	return pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
+func (r *Orders) Save(ctx context.Context, data entity.OrderData) error {
+	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		orderID := int32(data.ID)
 		if data.ID == 0 {
@@ -89,15 +94,15 @@ func (r Orders) Save(ctx context.Context, data entity.OrderData) error {
 	})
 }
 
-func (r Orders) Delete(ctx context.Context, id int) error {
-	if err := db.New(r.DB).Delete(ctx, int32(id)); err != nil {
+func (r *Orders) Delete(ctx context.Context, id int) error {
+	if err := r.queries.Delete(ctx, int32(id)); err != nil {
 		return fmt.Errorf("delete order: %w", err)
 	}
 	return nil
 }
 
-func (r Orders) Articles(ctx context.Context) (map[string]bool, error) {
-	articles, err := db.New(r.DB).Articles(ctx)
+func (r *Orders) Articles(ctx context.Context) (map[string]bool, error) {
+	articles, err := r.queries.Articles(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query articles: %w", err)
 	}

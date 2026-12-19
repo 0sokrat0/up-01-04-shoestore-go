@@ -12,10 +12,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Products struct{ DB *pgxpool.Pool }
+type Products struct {
+	pool    *pgxpool.Pool
+	queries *db.Queries
+}
 
-func (r Products) List(ctx context.Context) ([]entity.Product, error) {
-	q := db.New(r.DB)
+func New(pool *pgxpool.Pool) *Products { return &Products{pool: pool, queries: db.New(pool)} }
+
+func (r *Products) List(ctx context.Context) ([]entity.Product, error) {
+	q := r.queries
 	rows, err := q.List(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query products: %w", err)
@@ -47,7 +52,7 @@ func (r Products) List(ctx context.Context) ([]entity.Product, error) {
 	return products, nil
 }
 
-func (r Products) ByArticle(ctx context.Context, article string) (*entity.Product, error) {
+func (r *Products) ByArticle(ctx context.Context, article string) (*entity.Product, error) {
 	products, err := r.List(ctx)
 	if err != nil {
 		return nil, err
@@ -60,16 +65,16 @@ func (r Products) ByArticle(ctx context.Context, article string) (*entity.Produc
 	return nil, entity.ErrNotFound
 }
 
-func (r Products) InOrders(ctx context.Context, article string) (bool, error) {
-	found, err := db.New(r.DB).InOrders(ctx, article)
+func (r *Products) InOrders(ctx context.Context, article string) (bool, error) {
+	found, err := r.queries.InOrders(ctx, article)
 	if err != nil {
 		return false, fmt.Errorf("check order items: %w", err)
 	}
 	return found, nil
 }
 
-func (r Products) Save(ctx context.Context, data entity.ProductData, isNew bool) error {
-	return pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
+func (r *Products) Save(ctx context.Context, data entity.ProductData, isNew bool) error {
+	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		if isNew {
 			if err := insert(ctx, q, data); err != nil {
@@ -129,8 +134,8 @@ func replaceSizes(ctx context.Context, q *db.Queries, d entity.ProductData) erro
 	return nil
 }
 
-func (r Products) Delete(ctx context.Context, article string) error {
-	if err := db.New(r.DB).Delete(ctx, article); err != nil {
+func (r *Products) Delete(ctx context.Context, article string) error {
+	if err := r.queries.Delete(ctx, article); err != nil {
 		return fmt.Errorf("delete product: %w", err)
 	}
 	return nil

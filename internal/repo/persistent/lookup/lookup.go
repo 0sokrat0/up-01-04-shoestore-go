@@ -11,10 +11,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Lookups struct{ DB *pgxpool.Pool }
+type Lookups struct{ queries *db.Queries }
 
-func (r Lookups) All(ctx context.Context) (*entity.Lookups, error) {
-	q := db.New(r.DB)
+func New(pool *pgxpool.Pool) *Lookups { return &Lookups{queries: db.New(pool)} }
+
+func (r *Lookups) All(ctx context.Context) (*entity.Lookups, error) {
+	q := r.queries
 	categories, err := q.Categories(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query categories: %w", err)

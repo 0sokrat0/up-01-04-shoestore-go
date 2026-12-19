@@ -32,7 +32,7 @@ func openTestDB(t *testing.T) *pgxpool.Pool {
 }
 
 func TestUsers(t *testing.T) {
-	users := user.Users{DB: openTestDB(t)}
+	users := user.New(openTestDB(t))
 	ctx := context.Background()
 
 	got, err := users.FindByCredentials(ctx, "94d5ous@gmail.com", "uzWC67")
@@ -46,9 +46,9 @@ func TestUsers(t *testing.T) {
 
 func TestProductsLifecycle(t *testing.T) {
 	db := openTestDB(t)
-	products := product.Products{DB: db}
+	products := product.New(db)
 	ctx := context.Background()
-	lookups, err := lookup.Lookups{DB: db}.All(ctx)
+	lookups, err := lookup.New(db).All(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,9 +91,9 @@ func TestProductsLifecycle(t *testing.T) {
 
 func TestOrdersLifecycle(t *testing.T) {
 	db := openTestDB(t)
-	orders := order.Orders{DB: db}
+	orders := order.New(db)
 	ctx := context.Background()
-	lookups, err := lookup.Lookups{DB: db}.All(ctx)
+	lookups, err := lookup.New(db).All(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,7 +149,7 @@ func TestProductInOrders(t *testing.T) {
 	if err := db.QueryRow(context.Background(), `SELECT article FROM order_item LIMIT 1`).Scan(&article); err != nil {
 		t.Skip("no orders in the database")
 	}
-	inOrders, err := product.Products{DB: db}.InOrders(context.Background(), article)
+	inOrders, err := product.New(db).InOrders(context.Background(), article)
 	if err != nil || !inOrders {
 		t.Errorf("InOrders(%q) = %v, %v", article, inOrders, err)
 	}
