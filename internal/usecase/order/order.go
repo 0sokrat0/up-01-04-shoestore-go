@@ -1,4 +1,3 @@
-// Package order manages the orders.
 package order
 
 import (

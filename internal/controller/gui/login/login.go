@@ -1,4 +1,3 @@
-// Package login holds the sign-in window.
 package login
 
 import (
@@ -13,12 +12,10 @@ import (
 	"shoestore/internal/entity"
 )
 
-// UseCase is what the window needs from the sign-in logic.
 type UseCase interface {
 	Login(ctx context.Context, login, password string) (*entity.User, error)
 }
 
-// Page is the sign-in window; onSignedIn gets the user, or nil for a guest.
 type Page struct {
 	shell      *ui.Shell
 	uc         UseCase

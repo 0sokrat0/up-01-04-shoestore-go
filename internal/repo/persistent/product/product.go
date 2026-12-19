@@ -1,4 +1,3 @@
-// Package product stores products and their sizes in PostgreSQL.
 package product
 
 import (

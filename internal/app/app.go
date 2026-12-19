@@ -1,4 +1,3 @@
-// Package app wires the layers of the application together and runs it.
 package app
 
 import (

@@ -1,4 +1,3 @@
-// Package order stores orders and their items in PostgreSQL.
 package order
 
 import (

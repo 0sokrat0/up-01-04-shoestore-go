@@ -1,5 +1,3 @@
-// Package guitest builds windows on the training database for the tests of
-// the gui packages. Tests are skipped when the database is not running.
 package guitest
 
 import (
@@ -40,8 +38,6 @@ const (
 	ClientPassword  = "rwVDh9"
 )
 
-// ImagesDir is the images folder of the repository, found from this file so
-// that tests work from any package.
 var ImagesDir = func() string {
 	_, file, _, _ := runtime.Caller(0)
 	return filepath.Join(filepath.Dir(file), "../../../../images")
@@ -69,7 +65,6 @@ func Auth(pool *pgxpool.Pool) *auth.UseCase { return auth.New(userrepo.New(pool)
 
 func Lookups(pool *pgxpool.Pool) *lookup.UseCase { return lookup.New(lookuprepo.New(pool)) }
 
-// NewShell creates a window with the user signed in; an empty login is a guest.
 func NewShell(t *testing.T, pool *pgxpool.Pool, login, password string) *ui.Shell {
 	t.Helper()
 	app := test.NewApp()
@@ -91,8 +86,6 @@ func NewShell(t *testing.T, pool *pgxpool.Pool, login, password string) *ui.Shel
 	return shell
 }
 
-// Screenshot saves the window to $SHOESTORE_SHOTS/name.png when that
-// variable is set.
 func Screenshot(t *testing.T, shell *ui.Shell, name string) {
 	t.Helper()
 	dir := os.Getenv("SHOESTORE_SHOTS")
@@ -109,7 +102,6 @@ func Screenshot(t *testing.T, shell *ui.Shell, name string) {
 	}
 }
 
-// Find returns the objects of type T in the window.
 func Find[T fyne.CanvasObject](t *testing.T, shell *ui.Shell) []T {
 	t.Helper()
 	var found []T

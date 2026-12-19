@@ -1,4 +1,3 @@
-// Package user reads application users from PostgreSQL.
 package user
 
 import (

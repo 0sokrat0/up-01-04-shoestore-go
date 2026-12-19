@@ -17,8 +17,6 @@ import (
 
 const testDSN = "postgres://shoe:shoe_dev@127.0.0.1:5440/shoestore?sslmode=disable"
 
-// openTestDB connects to the migrated database from docker-compose.yml and
-// skips the test if it is not running.
 func openTestDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

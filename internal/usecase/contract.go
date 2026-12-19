@@ -1,4 +1,3 @@
-// Package usecase implements the business logic of the shop.
 package usecase
 
 import (

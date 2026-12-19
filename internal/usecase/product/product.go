@@ -1,4 +1,3 @@
-// Package product manages the product list.
 package product
 
 import (

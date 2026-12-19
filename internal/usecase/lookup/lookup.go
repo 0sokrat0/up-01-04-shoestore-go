@@ -1,4 +1,3 @@
-// Package lookup provides the contents of the drop-down lists.
 package lookup
 
 import (

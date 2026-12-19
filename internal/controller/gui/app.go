@@ -1,4 +1,3 @@
-// Package gui implements the windows of the application with Fyne.
 package gui
 
 import (
@@ -14,7 +13,6 @@ import (
 	"shoestore/internal/entity"
 )
 
-// UseCases are the use cases the windows work with.
 type UseCases struct {
 	Auth     login.UseCase
 	Products product.UseCase
@@ -22,12 +20,10 @@ type UseCases struct {
 	Lookups  Lookups
 }
 
-// Lookups provides the contents of the drop-down lists.
 type Lookups interface {
 	All(ctx context.Context) (*entity.Lookups, error)
 }
 
-// App is the main window; it connects the pages of the entities.
 type App struct {
 	shell    *ui.Shell
 	lookups  Lookups
@@ -36,8 +32,6 @@ type App struct {
 	orders   *order.Pages
 }
 
-// New creates the main window. The logo and the window icon are read from
-// the file logoPath.
 func New(fyneApp fyne.App, uc UseCases, logoPath string) *App {
 	shell := ui.NewShell(fyneApp.NewWindow("Вход"), logoPath)
 	a := &App{shell: shell, lookups: uc.Lookups}
@@ -57,7 +51,6 @@ func New(fyneApp fyne.App, uc UseCases, logoPath string) *App {
 
 func (a *App) Window() fyne.Window { return a.shell.Win }
 
-// openProducts signs the user in (nil is a guest) and shows the products.
 func (a *App) openProducts(user *entity.User) {
 	a.shell.User = user
 	if a.shell.Lookups == nil {

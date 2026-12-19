@@ -15,8 +15,6 @@ import (
 	"shoestore/internal/usecase/product"
 )
 
-// newUseCases is the only place that knows every implementation: it builds
-// the repositories and passes them to the use cases through their interfaces.
 func newUseCases(pool *pgxpool.Pool, photos *photo.Folder) gui.UseCases {
 	return gui.UseCases{
 		Auth:     auth.New(userrepo.New(pool)),

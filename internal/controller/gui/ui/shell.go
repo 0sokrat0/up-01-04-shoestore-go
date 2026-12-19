@@ -21,13 +21,11 @@ const (
 
 var dialogSize = fyne.NewSize(480, 170)
 
-// Dialog is the last message shown to the user; tests read it.
 type Dialog struct {
 	Title string
 	Text  string
 }
 
-// Shell is the window shared by all pages with the signed-in user.
 type Shell struct {
 	Win        fyne.Window
 	User       *entity.User
@@ -53,8 +51,6 @@ func (s *Shell) SetPage(title string, header, body fyne.CanvasObject) {
 	s.Win.SetContent(container.NewBorder(header, nil, nil, nil, body))
 }
 
-// Header builds the bar with the logo, the title and the user name; the
-// button on the right goes back, or signs out when back is nil.
 func (s *Shell) Header(title string, back func()) fyne.CanvasObject {
 	logo := canvas.NewImageFromFile(s.Logo)
 	logo.FillMode = canvas.ImageFillContain
@@ -100,8 +96,6 @@ func (s *Shell) Confirm(title, text string, onYes func()) {
 	d.Show()
 }
 
-// Report shows err as a warning when it is a mistake of the user and as an
-// error otherwise. It returns true when err is nil.
 func (s *Shell) Report(title string, err error) bool {
 	if err == nil {
 		return true

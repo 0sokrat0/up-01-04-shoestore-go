@@ -1,4 +1,3 @@
-// Package imaging shrinks pictures.
 package imaging
 
 import (

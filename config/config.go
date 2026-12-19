@@ -1,4 +1,3 @@
-// Package config reads the settings of the application.
 package config
 
 import (

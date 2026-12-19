@@ -1,4 +1,3 @@
-// Package photo keeps product photos as files in a folder.
 package photo
 
 import (

@@ -1,4 +1,3 @@
-// Package postgres opens a pool of connections to PostgreSQL.
 package postgres
 
 import (
