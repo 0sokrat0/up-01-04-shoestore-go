@@ -1,4 +1,5 @@
-package usecase
+// Package order manages the orders.
+package order
 
 import (
 	"context"
@@ -8,16 +9,20 @@ import (
 	"shoestore/internal/entity"
 )
 
-// OrderUseCase manages the orders.
-type OrderUseCase struct {
-	repo OrderRepo
+type Repo interface {
+	List(ctx context.Context) ([]entity.Order, error)
+	Save(ctx context.Context, data entity.OrderData) error
+	Delete(ctx context.Context, id int) error
+	Articles(ctx context.Context) (map[string]bool, error)
 }
 
-// NewOrders creates the order use case.
-func NewOrders(repo OrderRepo) *OrderUseCase { return &OrderUseCase{repo: repo} }
+type UseCase struct {
+	repo Repo
+}
 
-// List returns all orders for the manager and the administrator.
-func (uc *OrderUseCase) List(ctx context.Context, actor *entity.User) ([]entity.Order, error) {
+func New(repo Repo) *UseCase { return &UseCase{repo: repo} }
+
+func (uc *UseCase) List(ctx context.Context, actor *entity.User) ([]entity.Order, error) {
 	if !actor.CanSearch() {
 		return nil, errors.New("заказы доступны менеджеру и администратору")
 	}
@@ -28,10 +33,9 @@ func (uc *OrderUseCase) List(ctx context.Context, actor *entity.User) ([]entity.
 	return orders, nil
 }
 
-// Save adds an order of the acting user, or updates the one with in.ID.
-func (uc *OrderUseCase) Save(ctx context.Context, actor *entity.User, in entity.OrderInput) error {
+func (uc *UseCase) Save(ctx context.Context, actor *entity.User, in entity.OrderInput) error {
 	if !actor.IsAdmin() {
-		return errForbidden
+		return entity.ErrForbidden
 	}
 	known, err := uc.repo.Articles(ctx)
 	if err != nil {
@@ -63,10 +67,9 @@ func (uc *OrderUseCase) Save(ctx context.Context, actor *entity.User, in entity.
 	return nil
 }
 
-// Delete removes the order together with its items.
-func (uc *OrderUseCase) Delete(ctx context.Context, actor *entity.User, id int) error {
+func (uc *UseCase) Delete(ctx context.Context, actor *entity.User, id int) error {
 	if !actor.IsAdmin() {
-		return errForbidden
+		return entity.ErrForbidden
 	}
 	if err := uc.repo.Delete(ctx, id); err != nil {
 		return fmt.Errorf("delete order: %w", err)

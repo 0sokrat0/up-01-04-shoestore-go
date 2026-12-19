@@ -7,21 +7,15 @@ import (
 )
 
 const (
-	// defaultDSN is the local PostgreSQL container from docker-compose.yml.
 	defaultDSN = "postgres://shoe:shoe_dev@127.0.0.1:5440/shoestore?sslmode=disable"
 	imagesName = "images"
 )
 
-// Config holds the settings of the application.
 type Config struct {
-	// DSN is the connection string of the database.
-	DSN string
-	// ImagesDir is the folder with product photos, the logo and the placeholder.
+	DSN       string
 	ImagesDir string
 }
 
-// New reads the settings from the environment: SHOESTORE_DSN and
-// SHOESTORE_IMAGES override the defaults.
 func New() Config {
 	return Config{
 		DSN:       getenv("SHOESTORE_DSN", defaultDSN),
@@ -36,8 +30,6 @@ func getenv(key, fallback string) string {
 	return fallback
 }
 
-// findImagesDir prefers the folder next to the program and falls back to
-// the one in the working directory.
 func findImagesDir() string {
 	if exe, err := os.Executable(); err == nil {
 		dir := filepath.Join(filepath.Dir(exe), imagesName)

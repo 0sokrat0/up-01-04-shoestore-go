@@ -18,7 +18,6 @@ import (
 
 const sizeColumns = 6
 
-// productForm is the window for adding and editing a product.
 type productForm struct {
 	app     *App
 	product *entity.Product // nil when a product is added
@@ -40,7 +39,6 @@ type productForm struct {
 	typed        map[int]string
 }
 
-// showProductForm opens the form for a new product, or for product.
 func (a *App) showProductForm(product *entity.Product) *productForm {
 	f := &productForm{app: a, product: product, typed: make(map[int]string)}
 	f.build()
@@ -110,8 +108,6 @@ func (f *productForm) layout() fyne.CanvasObject {
 	return container.NewPadded(container.NewVBox(form, f.sizesTitle, f.sizesGrid, buttons))
 }
 
-// rebuildSizes shows one field per size of the chosen category and keeps
-// the quantities typed so far.
 func (f *productForm) rebuildSizes() {
 	for size, entry := range f.sizeEntries {
 		f.typed[size] = entry.Text
@@ -172,7 +168,6 @@ func (f *productForm) choosePhoto() {
 	chooser.Show()
 }
 
-// setPhoto shrinks the chosen picture and shows it. It is stored on save.
 func (f *productForm) setPhoto(source []byte) {
 	prepared, err := f.app.uc.Products.PreparePhoto(source)
 	if !f.app.report("Фото не выбрано", err) {

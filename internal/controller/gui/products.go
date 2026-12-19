@@ -24,7 +24,6 @@ const (
 	sortDescending   = "Остаток: по убыванию"
 )
 
-// productsPage is the product list with its search, filter and sort.
 type productsPage struct {
 	app      *App
 	all      []entity.Product
@@ -34,8 +33,6 @@ type productsPage struct {
 	list     *fyne.Container
 }
 
-// showProducts opens the product list for the current user. It returns
-// nil if the products cannot be read.
 func (a *App) showProducts() *productsPage {
 	p := &productsPage{app: a, query: entity.Query{Supplier: entity.AllSuppliers}}
 	p.list = container.NewVBox()
@@ -51,7 +48,6 @@ func (a *App) showProducts() *productsPage {
 	return p
 }
 
-// reload reads the products again and redraws the list.
 func (p *productsPage) reload() bool {
 	products, err := p.app.uc.Products.List(context.Background())
 	if err != nil {
@@ -63,7 +59,6 @@ func (p *productsPage) reload() bool {
 	return true
 }
 
-// tools builds the bar with the search, sorting, filter and buttons.
 func (p *productsPage) tools() fyne.CanvasObject {
 	search := widget.NewEntry()
 	search.SetPlaceHolder(searchHint)
@@ -100,7 +95,6 @@ func (p *productsPage) tools() fyne.CanvasObject {
 	return container.NewBorder(nil, nil, nil, container.NewHBox(buttons...), search)
 }
 
-// render shows the products that match the current query.
 func (p *productsPage) render() {
 	products := p.app.uc.Products.Filter(p.app.user, p.all, p.query)
 	p.rows = make(map[string]*selectable, len(products))
@@ -121,7 +115,6 @@ func (p *productsPage) markSelected() {
 	}
 }
 
-// card builds the row of one product, highlighted by its discount and stock.
 func (p *productsPage) card(product entity.Product) *selectable {
 	var fill color.Color = colorWhite
 	if product.IsBigDiscount() {
@@ -134,8 +127,9 @@ func (p *productsPage) card(product entity.Product) *selectable {
 	photo := canvas.NewImageFromFile(p.app.uc.Products.PhotoPath(product.Photo))
 	photo.FillMode = canvas.ImageFillContain
 	photo.SetMinSize(fyne.NewSize(photoWidth, photoHeight))
+	photoBox := bordered(photo)
 
-	texts := container.NewVBox(
+	texts := bordered(container.NewVBox(
 		newBoldLabel(product.Category+" | "+product.Title),
 		newWrappedLabel("Описание товара: "+product.Description),
 		newWrappedLabel("Производитель: "+product.Manufacturer),
@@ -143,7 +137,7 @@ func (p *productsPage) card(product entity.Product) *selectable {
 		priceRow(&product),
 		newWrappedLabel("Единица измерения: "+product.Unit),
 		newWrappedLabel(fmt.Sprintf("Количество на складе: %d", product.Stock)),
-	)
+	))
 
 	discount := canvas.NewText(fmt.Sprintf("%d%%", product.Discount), colorBlack)
 	discount.TextSize = 20
@@ -151,9 +145,9 @@ func (p *productsPage) card(product entity.Product) *selectable {
 	caption := widget.NewLabelWithStyle("Действующая\nскидка", fyne.TextAlignCenter, fyne.TextStyle{})
 	size := canvas.NewRectangle(color.Transparent)
 	size.SetMinSize(fyne.NewSize(discountBoxWidth, photoHeight))
-	discountBox := background(colorWhite, container.NewStack(size, container.NewCenter(container.NewVBox(caption, discount))))
+	discountBox := bordered(container.NewStack(size, container.NewCenter(container.NewVBox(caption, discount))))
 
-	content := container.NewBorder(nil, nil, photo, discountBox, texts)
+	content := container.NewBorder(nil, nil, photoBox, discountBox, texts)
 	return newSelectable(fill, content,
 		func() {
 			p.selected = product.Article
@@ -166,8 +160,6 @@ func (p *productsPage) card(product entity.Product) *selectable {
 		})
 }
 
-// priceRow shows the price; with a discount the old price is red and
-// crossed out, and the final price follows it.
 func priceRow(product *entity.Product) fyne.CanvasObject {
 	if product.Discount == 0 {
 		return widget.NewLabel("Цена: " + formatMoney(product.PriceKopecks))
@@ -176,8 +168,6 @@ func priceRow(product *entity.Product) fyne.CanvasObject {
 	return container.NewHBox(widget.NewLabel("Цена:"), old, widget.NewLabel(formatMoney(product.DiscountedKopecks())))
 }
 
-// formatMoney writes kopecks as rubles with two decimals and spaces
-// between the thousands, for example 4 214,00.
 func formatMoney(kopecks int64) string {
 	rubles := fmt.Sprint(kopecks / 100)
 	var grouped []byte

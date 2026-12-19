@@ -12,10 +12,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Products stores products.
 type Products struct{ DB *pgxpool.Pool }
 
-// List returns all products ordered by article, with their sizes.
 func (r Products) List(ctx context.Context) ([]entity.Product, error) {
 	q := db.New(r.DB)
 	rows, err := q.List(ctx)
@@ -49,7 +47,6 @@ func (r Products) List(ctx context.Context) ([]entity.Product, error) {
 	return products, nil
 }
 
-// ByArticle returns the product with the article, or entity.ErrNotFound.
 func (r Products) ByArticle(ctx context.Context, article string) (*entity.Product, error) {
 	products, err := r.List(ctx)
 	if err != nil {
@@ -63,7 +60,6 @@ func (r Products) ByArticle(ctx context.Context, article string) (*entity.Produc
 	return nil, entity.ErrNotFound
 }
 
-// InOrders reports whether any order contains the product.
 func (r Products) InOrders(ctx context.Context, article string) (bool, error) {
 	found, err := db.New(r.DB).InOrders(ctx, article)
 	if err != nil {
@@ -72,7 +68,6 @@ func (r Products) InOrders(ctx context.Context, article string) (bool, error) {
 	return found, nil
 }
 
-// Save adds a new product or updates an existing one together with its sizes.
 func (r Products) Save(ctx context.Context, data entity.ProductData, isNew bool) error {
 	return pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
 		q := db.New(tx)
@@ -134,7 +129,6 @@ func replaceSizes(ctx context.Context, q *db.Queries, d entity.ProductData) erro
 	return nil
 }
 
-// Delete removes the product; its sizes are removed by the database.
 func (r Products) Delete(ctx context.Context, article string) error {
 	if err := db.New(r.DB).Delete(ctx, article); err != nil {
 		return fmt.Errorf("delete product: %w", err)

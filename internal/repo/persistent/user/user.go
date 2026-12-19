@@ -13,11 +13,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Users finds users by their credentials.
 type Users struct{ DB *pgxpool.Pool }
 
-// FindByCredentials returns the user with the login and password, or
-// entity.ErrNotFound. The password comparison is case sensitive.
 func (r Users) FindByCredentials(ctx context.Context, login, password string) (*entity.User, error) {
 	row, err := db.New(r.DB).FindByCredentials(ctx, db.FindByCredentialsParams{Login: login, Password: password})
 	if errors.Is(err, pgx.ErrNoRows) {

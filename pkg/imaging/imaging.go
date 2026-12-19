@@ -13,9 +13,6 @@ import (
 
 const jpegQuality = 85
 
-// FitJPEG decodes a JPEG or PNG image, shrinks it to fit maxWidth by
-// maxHeight keeping the proportions, and returns it encoded as JPEG.
-// Images that already fit keep their size.
 func FitJPEG(source []byte, maxWidth, maxHeight int) ([]byte, error) {
 	img, _, err := image.Decode(bytes.NewReader(source))
 	if err != nil {

@@ -10,7 +10,6 @@ import (
 	"shoestore/internal/entity"
 )
 
-// orderForm is the window for adding and editing an order.
 type orderForm struct {
 	app         *App
 	order       *entity.Order // nil when an order is added
@@ -21,7 +20,6 @@ type orderForm struct {
 	pickup      *widget.Select
 }
 
-// showOrderForm opens the form for a new order, or for order.
 func (a *App) showOrderForm(order *entity.Order) *orderForm {
 	f := &orderForm{app: a, order: order}
 	f.composition, f.ordered, f.deliver = newOrderEntries()
@@ -69,8 +67,6 @@ func (f *orderForm) save() {
 	}
 }
 
-// isoDate converts a date typed as ДД.ММ.ГГГГ to the format of the use
-// cases. Text that is not a date is returned unchanged and rejected there.
 func isoDate(text string) string {
 	date, err := time.Parse(uiDateLayout, text)
 	if err != nil {

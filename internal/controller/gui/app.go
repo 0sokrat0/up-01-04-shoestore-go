@@ -2,6 +2,8 @@
 package gui
 
 import (
+	"context"
+
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
@@ -9,7 +11,6 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"shoestore/internal/entity"
-	"shoestore/internal/usecase"
 )
 
 const (
@@ -19,15 +20,38 @@ const (
 	guestName    = "Гость"
 )
 
-// UseCases are the use cases the windows work with.
 type UseCases struct {
-	Auth     usecase.Auth
-	Products usecase.Products
-	Orders   usecase.Orders
-	Lookups  usecase.Lookups
+	Auth     Auth
+	Products Products
+	Orders   Orders
+	Lookups  Lookups
 }
 
-// App is the application window together with the signed-in user.
+type (
+	Auth interface {
+		Login(ctx context.Context, login, password string) (*entity.User, error)
+	}
+
+	Products interface {
+		List(ctx context.Context) ([]entity.Product, error)
+		Filter(actor *entity.User, products []entity.Product, query entity.Query) []entity.Product
+		Save(ctx context.Context, actor *entity.User, in entity.ProductInput, isNew bool, photo []byte) error
+		Delete(ctx context.Context, actor *entity.User, article string) error
+		PreparePhoto(source []byte) ([]byte, error)
+		PhotoPath(name string) string
+	}
+
+	Orders interface {
+		List(ctx context.Context, actor *entity.User) ([]entity.Order, error)
+		Save(ctx context.Context, actor *entity.User, in entity.OrderInput) error
+		Delete(ctx context.Context, actor *entity.User, id int) error
+	}
+
+	Lookups interface {
+		All(ctx context.Context) (*entity.Lookups, error)
+	}
+)
+
 type App struct {
 	win        fyne.Window
 	uc         UseCases
@@ -37,8 +61,6 @@ type App struct {
 	lastDialog shownDialog
 }
 
-// New creates the main window of the application. The logo and the window
-// icon are read from the file logoPath.
 func New(fyneApp fyne.App, uc UseCases, logoPath string) *App {
 	a := &App{win: fyneApp.NewWindow("Вход"), uc: uc, logo: logoPath}
 	if icon, err := fyne.LoadResourceFromPath(logoPath); err == nil {
@@ -50,10 +72,8 @@ func New(fyneApp fyne.App, uc UseCases, logoPath string) *App {
 	return a
 }
 
-// Window returns the main window.
 func (a *App) Window() fyne.Window { return a.win }
 
-// ShowFailure opens a window that reports err and closes the application.
 func ShowFailure(fyneApp fyne.App, err error) {
 	win := fyneApp.NewWindow("Ошибка")
 	win.Resize(fyne.NewSize(windowWidth/2, windowHeight/4))
@@ -78,8 +98,6 @@ func (a *App) setPage(title string, header, body fyne.CanvasObject) {
 	a.win.SetContent(container.NewBorder(header, nil, nil, nil, body))
 }
 
-// header builds the green bar with the logo, the title and the user.
-// The back button is shown when back is not nil.
 func (a *App) header(title string, back func()) fyne.CanvasObject {
 	logo := canvas.NewImageFromFile(a.logo)
 	logo.FillMode = canvas.ImageFillContain
@@ -104,12 +122,10 @@ func (a *App) logout() {
 	a.showLogin()
 }
 
-// labeled puts a caption in front of a field.
 func labeled(caption string, field fyne.CanvasObject) fyne.CanvasObject {
 	return container.NewBorder(nil, nil, widget.NewLabel(caption), nil, field)
 }
 
-// backToProducts and backToOrders open a list from a button.
 func (a *App) backToProducts() { a.showProducts() }
 
 func (a *App) backToOrders() { a.showOrders() }

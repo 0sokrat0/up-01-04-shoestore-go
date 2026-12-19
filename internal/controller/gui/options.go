@@ -8,10 +8,8 @@ import (
 	"shoestore/internal/entity"
 )
 
-// selectPlaceholder is shown in a drop-down list with nothing chosen.
 const selectPlaceholder = "— выберите —"
 
-// newOptionSelect creates a drop-down list showing the titles of options.
 func newOptionSelect(options []entity.Option) *widget.Select {
 	titles := make([]string, len(options))
 	for i, option := range options {
@@ -22,7 +20,6 @@ func newOptionSelect(options []entity.Option) *widget.Select {
 	return list
 }
 
-// titleOf returns the title of the option with the id.
 func titleOf(options []entity.Option, id int) string {
 	for _, option := range options {
 		if option.ID == id {
@@ -32,7 +29,6 @@ func titleOf(options []entity.Option, id int) string {
 	return ""
 }
 
-// optionID returns the id of the option with the title, or 0.
 func optionID(options []entity.Option, title string) int {
 	for _, option := range options {
 		if option.Title == title {

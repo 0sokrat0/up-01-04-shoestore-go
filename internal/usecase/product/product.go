@@ -1,4 +1,5 @@
-package usecase
+// Package product manages the product list.
+package product
 
 import (
 	"context"
@@ -12,28 +13,35 @@ import (
 	"shoestore/pkg/imaging"
 )
 
-// Largest size of a stored product photo.
+type Repo interface {
+	List(ctx context.Context) ([]entity.Product, error)
+	ByArticle(ctx context.Context, article string) (*entity.Product, error)
+	InOrders(ctx context.Context, article string) (bool, error)
+	Save(ctx context.Context, data entity.ProductData, isNew bool) error
+	Delete(ctx context.Context, article string) error
+}
+
+type PhotoStorage interface {
+	Save(data []byte) (string, error)
+	Remove(name string) error
+	Path(name string) string
+}
+
 const (
 	maxPhotoWidth  = 300
 	maxPhotoHeight = 200
 )
 
-// errForbidden is returned when a user without rights changes data.
-var errForbidden = errors.New("действие доступно только администратору")
-
-// ProductUseCase manages the product list.
-type ProductUseCase struct {
-	repo   ProductRepo
+type UseCase struct {
+	repo   Repo
 	photos PhotoStorage
 }
 
-// NewProducts creates the product use case.
-func NewProducts(repo ProductRepo, photos PhotoStorage) *ProductUseCase {
-	return &ProductUseCase{repo: repo, photos: photos}
+func New(repo Repo, photos PhotoStorage) *UseCase {
+	return &UseCase{repo: repo, photos: photos}
 }
 
-// List returns all products ordered by article.
-func (uc *ProductUseCase) List(ctx context.Context) ([]entity.Product, error) {
+func (uc *UseCase) List(ctx context.Context) ([]entity.Product, error) {
 	products, err := uc.repo.List(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list products: %w", err)
@@ -41,17 +49,13 @@ func (uc *ProductUseCase) List(ctx context.Context) ([]entity.Product, error) {
 	return products, nil
 }
 
-// Filter returns the products matching query. Only managers and the
-// administrator may search, filter and sort; for others query is ignored.
-func (uc *ProductUseCase) Filter(actor *entity.User, products []entity.Product, query entity.Query) []entity.Product {
+func (uc *UseCase) Filter(actor *entity.User, products []entity.Product, query entity.Query) []entity.Product {
 	if !actor.CanSearch() {
 		return products
 	}
 	return filterProducts(products, query)
 }
 
-// filterProducts applies q to products. Search, filter and sort work
-// together, and the input slice is left unchanged.
 func filterProducts(products []entity.Product, q entity.Query) []entity.Product {
 	search := strings.ToLower(strings.TrimSpace(q.Search))
 	var result []entity.Product
@@ -73,17 +77,14 @@ func filterProducts(products []entity.Product, q entity.Query) []entity.Product 
 	return result
 }
 
-// searchText joins all text data of a product that the search looks at.
 func searchText(p *entity.Product) string {
 	parts := []string{p.Article, p.Title, p.Category, p.Description, p.Manufacturer, p.Supplier, p.Unit}
 	return strings.ToLower(strings.Join(parts, " "))
 }
 
-// Save adds a product or updates an existing one. A non-nil photo replaces
-// the stored picture.
-func (uc *ProductUseCase) Save(ctx context.Context, actor *entity.User, in entity.ProductInput, isNew bool, photo []byte) error {
+func (uc *UseCase) Save(ctx context.Context, actor *entity.User, in entity.ProductInput, isNew bool, photo []byte) error {
 	if !actor.IsAdmin() {
-		return errForbidden
+		return entity.ErrForbidden
 	}
 	data, err := checkProduct(in)
 	if err != nil {
@@ -114,10 +115,9 @@ func (uc *ProductUseCase) Save(ctx context.Context, actor *entity.User, in entit
 	return nil
 }
 
-// Delete removes a product that is not part of any order.
-func (uc *ProductUseCase) Delete(ctx context.Context, actor *entity.User, article string) error {
+func (uc *UseCase) Delete(ctx context.Context, actor *entity.User, article string) error {
 	if !actor.IsAdmin() {
-		return errForbidden
+		return entity.ErrForbidden
 	}
 	product, err := uc.repo.ByArticle(ctx, article)
 	if err != nil {
@@ -138,8 +138,7 @@ func (uc *ProductUseCase) Delete(ctx context.Context, actor *entity.User, articl
 	return nil
 }
 
-// PreparePhoto shrinks a chosen picture to the stored size.
-func (uc *ProductUseCase) PreparePhoto(source []byte) ([]byte, error) {
+func (uc *UseCase) PreparePhoto(source []byte) ([]byte, error) {
 	prepared, err := imaging.FitJPEG(source, maxPhotoWidth, maxPhotoHeight)
 	if err != nil {
 		return nil, entity.Inputf("Не удалось открыть файл как изображение: выберите файл JPG или PNG.")
@@ -147,11 +146,9 @@ func (uc *ProductUseCase) PreparePhoto(source []byte) ([]byte, error) {
 	return prepared, nil
 }
 
-// PhotoPath returns the file of the photo, or of the placeholder.
-func (uc *ProductUseCase) PhotoPath(name string) string { return uc.photos.Path(name) }
+func (uc *UseCase) PhotoPath(name string) string { return uc.photos.Path(name) }
 
-// productError turns repository errors into messages for the user.
-func (uc *ProductUseCase) productError(article string, err error) error {
+func (uc *UseCase) productError(article string, err error) error {
 	switch {
 	case errors.Is(err, entity.ErrArticleTaken):
 		return entity.Inputf("Товар с таким артикулом уже есть. Укажите другой артикул.")
@@ -161,7 +158,6 @@ func (uc *ProductUseCase) productError(article string, err error) error {
 	return fmt.Errorf("product %s: %w", article, err)
 }
 
-// checkProduct validates the form and converts it to storable data.
 func checkProduct(in entity.ProductInput) (entity.ProductData, error) {
 	article := strings.TrimSpace(in.Article)
 	title := strings.TrimSpace(in.Title)

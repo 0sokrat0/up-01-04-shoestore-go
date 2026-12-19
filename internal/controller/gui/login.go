@@ -17,7 +17,6 @@ const (
 	loginLogoHeight = 110
 )
 
-// showLogin opens the sign-in window, the first one the user sees.
 func (a *App) showLogin() {
 	a.user = nil
 
@@ -55,7 +54,6 @@ func (a *App) signIn(login, password string) {
 	a.openProducts(user)
 }
 
-// openProducts remembers the user and opens the product list.
 func (a *App) openProducts(user *entity.User) {
 	a.user = user
 	if a.lookups == nil {

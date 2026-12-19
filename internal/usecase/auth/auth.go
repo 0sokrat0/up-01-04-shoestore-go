@@ -1,4 +1,5 @@
-package usecase
+// Package auth signs users in.
+package auth
 
 import (
 	"context"
@@ -8,16 +9,17 @@ import (
 	"shoestore/internal/entity"
 )
 
-// AuthUseCase signs users in.
-type AuthUseCase struct {
-	users UserRepo
+type Users interface {
+	FindByCredentials(ctx context.Context, login, password string) (*entity.User, error)
 }
 
-// NewAuth creates the sign-in use case.
-func NewAuth(users UserRepo) *AuthUseCase { return &AuthUseCase{users: users} }
+type UseCase struct {
+	users Users
+}
 
-// Login finds the user with the given login and password.
-func (uc *AuthUseCase) Login(ctx context.Context, login, password string) (*entity.User, error) {
+func New(users Users) *UseCase { return &UseCase{users: users} }
+
+func (uc *UseCase) Login(ctx context.Context, login, password string) (*entity.User, error) {
 	if login == "" || password == "" {
 		return nil, entity.Inputf("Введите логин и пароль или нажмите «Войти как гость».")
 	}

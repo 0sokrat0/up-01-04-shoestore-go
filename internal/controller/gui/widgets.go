@@ -14,33 +14,28 @@ const (
 	selectionWidth  = 3
 )
 
-// newButton creates a button in the accent color of the style guide.
 func newButton(text string, tapped func()) *widget.Button {
 	button := widget.NewButton(text, tapped)
 	button.Importance = widget.HighImportance
 	return button
 }
 
-// newBoldLabel creates a bold label that wraps long text.
 func newBoldLabel(text string) *widget.Label {
 	label := widget.NewLabelWithStyle(text, fyne.TextAlignLeading, fyne.TextStyle{Bold: true})
 	label.Wrapping = fyne.TextWrapWord
 	return label
 }
 
-// newWrappedLabel creates a label that wraps long text.
 func newWrappedLabel(text string) *widget.Label {
 	label := widget.NewLabel(text)
 	label.Wrapping = fyne.TextWrapWord
 	return label
 }
 
-// background places content on a filled rectangle.
 func background(fill color.Color, content fyne.CanvasObject) fyne.CanvasObject {
 	return container.NewStack(canvas.NewRectangle(fill), content)
 }
 
-// selectable is a row of a list: a tap selects it and a double tap opens it.
 type selectable struct {
 	widget.BaseWidget
 	fill     *canvas.Rectangle
@@ -58,18 +53,17 @@ func newSelectable(fill color.Color, content fyne.CanvasObject, onSelect, onOpen
 		onSelect: onSelect,
 		onOpen:   onOpen,
 	}
-	row.frame.StrokeColor = colorHairline
+	row.frame.StrokeColor = colorBlack
 	row.frame.StrokeWidth = 1
 	row.ExtendBaseWidget(row)
 	return row
 }
 
-// setSelected marks the row with a thick black frame.
 func (r *selectable) setSelected(selected bool) {
 	if selected {
 		r.frame.StrokeColor, r.frame.StrokeWidth = colorBlack, selectionWidth
 	} else {
-		r.frame.StrokeColor, r.frame.StrokeWidth = colorHairline, 1
+		r.frame.StrokeColor, r.frame.StrokeWidth = colorBlack, 1
 	}
 	r.frame.Refresh()
 }
@@ -82,7 +76,13 @@ func (r *selectable) CreateRenderer() fyne.WidgetRenderer {
 	return widget.NewSimpleRenderer(container.NewStack(r.fill, r.frame, container.NewPadded(r.content)))
 }
 
-// strikeLayout draws a thin line across the middle of the first object.
+func bordered(content fyne.CanvasObject) fyne.CanvasObject {
+	frame := canvas.NewRectangle(color.Transparent)
+	frame.StrokeColor = colorBlack
+	frame.StrokeWidth = 1
+	return container.NewStack(frame, container.NewPadded(content))
+}
+
 type strikeLayout struct {
 	line *canvas.Rectangle
 }
@@ -98,7 +98,6 @@ func (l strikeLayout) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	return objects[0].MinSize()
 }
 
-// newStruckText creates text crossed out with a line of the same color.
 func newStruckText(text string, textColor color.Color) fyne.CanvasObject {
 	label := canvas.NewText(text, textColor)
 	label.TextStyle = fyne.TextStyle{Bold: true}

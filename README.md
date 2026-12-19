@@ -19,7 +19,7 @@
 | `config` | настройки из переменных окружения |
 | `internal/app` | сборка зависимостей и запуск |
 | `internal/entity` | сущности: пользователь, товар, заказ |
-| `internal/usecase` | бизнес-логика, проверка ввода, права ролей |
+| `internal/usecase/{auth,product,order,lookup}` | бизнес-логика по сущностям: проверка ввода, права ролей |
 | `internal/repo/persistent/*` | репозитории PostgreSQL: `queries/*.sql` и код `db/`, сгенерированный sqlc |
 | `internal/repo/photo` | фото товаров в папке |
 | `internal/controller/gui` | окна Fyne |
@@ -35,13 +35,15 @@
 Нужны Docker и Go 1.26 или новее. База поднимается вместе с миграциями; строку подключения по умолчанию можно заменить переменной `SHOESTORE_DSN`, папку с картинками — `SHOESTORE_IMAGES`.
 
 ```bash
-docker compose up -d --wait db && docker compose run --rm migrate
-go run ./cmd/app
-go test ./...
+make db-up
+make run
+make test
 ```
+
+`make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images`, `make db-down` удаляет базу.
 
 Запросы меняют в `internal/repo/persistent/*/queries`, затем выполняют `sqlc generate`. Новая миграция — файлы `migrations/<время>_<имя>.up.sql` и `.down.sql`.
 
-Fyne использует cgo. Сборка для Windows на macOS: `CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -ldflags "-H=windowsgui -s -w" -o ShoeStore.exe ./cmd/app`. Готовая сборка лежит в `release/ShoeStore-win-x64.zip`: `ShoeStore.exe` запускают рядом с папкой `images`.
+Fyne использует cgo, `Makefile` включает его и выбирает SDK macOS 15. Готовая сборка для Windows лежит в `release/ShoeStore-win-x64.zip`: `ShoeStore.exe` запускают рядом с папкой `images`.
 
 Тесты репозиториев и окон идут на базе из `docker-compose.yml` и пропускаются, если она недоступна.

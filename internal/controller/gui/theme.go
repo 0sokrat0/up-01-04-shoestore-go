@@ -9,26 +9,21 @@ import (
 	"fyne.io/fyne/v2/theme"
 )
 
-// Colors of the corporate style guide.
 var (
 	colorAdditional  = color.NRGBA{R: 0x7F, G: 0xFF, B: 0x00, A: 0xFF}
 	colorAccent      = color.NRGBA{R: 0x00, G: 0xFA, B: 0x9A, A: 0xFF}
 	colorBigDiscount = color.NRGBA{R: 0x2E, G: 0x8B, B: 0x57, A: 0xFF}
 	colorOutOfStock  = color.NRGBA{R: 0xAD, G: 0xD8, B: 0xE6, A: 0xFF}
-	colorHairline    = color.NRGBA{R: 0xD0, G: 0xD0, B: 0xD0, A: 0xFF}
 	colorWhite       = color.White
 	colorBlack       = color.Black
 	colorRed         = color.NRGBA{R: 0xFF, A: 0xFF}
 )
 
-// styleTheme applies the colors of the style guide on a light background
-// and uses Times New Roman when the system has it.
 type styleTheme struct {
 	fyne.Theme
 	fonts map[fyne.TextStyle]fyne.Resource
 }
 
-// NewTheme returns the theme of the application.
 func NewTheme() fyne.Theme {
 	return &styleTheme{Theme: theme.DefaultTheme(), fonts: loadTimesNewRoman()}
 }
@@ -54,24 +49,31 @@ func (t *styleTheme) Font(style fyne.TextStyle) fyne.Resource {
 	return t.Theme.Font(style)
 }
 
-// loadTimesNewRoman reads the fonts from the Windows font folder. On other
-// systems it returns nothing and the default font is used.
 func loadTimesNewRoman() map[fyne.TextStyle]fyne.Resource {
-	windows := os.Getenv("WINDIR")
-	if windows == "" {
-		return nil
-	}
-	files := map[fyne.TextStyle]string{
-		{}:                         "times.ttf",
-		{Bold: true}:               "timesbd.ttf",
-		{Italic: true}:             "timesi.ttf",
-		{Bold: true, Italic: true}: "timesbi.ttf",
-	}
+	dir, files := fontFiles()
 	fonts := make(map[fyne.TextStyle]fyne.Resource)
 	for style, name := range files {
-		if font, err := fyne.LoadResourceFromPath(filepath.Join(windows, "Fonts", name)); err == nil {
+		if font, err := fyne.LoadResourceFromPath(filepath.Join(dir, name)); err == nil {
 			fonts[style] = font
 		}
 	}
 	return fonts
+}
+
+// The fonts ship with the system, so the application does not bundle Times New Roman.
+func fontFiles() (string, map[fyne.TextStyle]string) {
+	if windows := os.Getenv("WINDIR"); windows != "" {
+		return filepath.Join(windows, "Fonts"), map[fyne.TextStyle]string{
+			{}:                         "times.ttf",
+			{Bold: true}:               "timesbd.ttf",
+			{Italic: true}:             "timesi.ttf",
+			{Bold: true, Italic: true}: "timesbi.ttf",
+		}
+	}
+	return "/System/Library/Fonts/Supplemental", map[fyne.TextStyle]string{
+		{}:                         "Times New Roman.ttf",
+		{Bold: true}:               "Times New Roman Bold.ttf",
+		{Italic: true}:             "Times New Roman Italic.ttf",
+		{Bold: true, Italic: true}: "Times New Roman Bold Italic.ttf",
+	}
 }

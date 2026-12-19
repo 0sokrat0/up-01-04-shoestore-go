@@ -11,10 +11,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Lookups reads the drop-down lists.
 type Lookups struct{ DB *pgxpool.Pool }
 
-// All returns the contents of all drop-down lists.
 func (r Lookups) All(ctx context.Context) (*entity.Lookups, error) {
 	q := db.New(r.DB)
 	categories, err := q.Categories(ctx)

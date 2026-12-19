@@ -14,15 +14,13 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// lastPickupCode is the code before the first one, 901, in an empty table.
+// The first code of an empty table is 901.
 const lastPickupCode = 900
 
-// Orders stores orders.
 type Orders struct{ DB *pgxpool.Pool }
 
 func date(t time.Time) pgtype.Date { return pgtype.Date{Time: t, Valid: true} }
 
-// List returns all orders with their items, ordered by number.
 func (r Orders) List(ctx context.Context) ([]entity.Order, error) {
 	q := db.New(r.DB)
 	rows, err := q.List(ctx)
@@ -52,7 +50,6 @@ func (r Orders) List(ctx context.Context) ([]entity.Order, error) {
 	return orders, nil
 }
 
-// Save adds the order, or updates it when data.ID is not zero.
 func (r Orders) Save(ctx context.Context, data entity.OrderData) error {
 	return pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
 		q := db.New(tx)
@@ -92,7 +89,6 @@ func (r Orders) Save(ctx context.Context, data entity.OrderData) error {
 	})
 }
 
-// Delete removes the order; its items are removed by the database.
 func (r Orders) Delete(ctx context.Context, id int) error {
 	if err := db.New(r.DB).Delete(ctx, int32(id)); err != nil {
 		return fmt.Errorf("delete order: %w", err)
@@ -100,7 +96,6 @@ func (r Orders) Delete(ctx context.Context, id int) error {
 	return nil
 }
 
-// Articles returns the set of all product articles.
 func (r Orders) Articles(ctx context.Context) (map[string]bool, error) {
 	articles, err := db.New(r.DB).Articles(ctx)
 	if err != nil {

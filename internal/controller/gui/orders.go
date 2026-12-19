@@ -5,7 +5,10 @@ import (
 	"fmt"
 	"strings"
 
+	"image/color"
+
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
 
@@ -13,11 +16,9 @@ import (
 )
 
 const (
-	orderColumns = 6
 	uiDateLayout = "02.01.2006"
 )
 
-// ordersPage is the list of orders.
 type ordersPage struct {
 	app      *App
 	orders   []entity.Order
@@ -26,8 +27,6 @@ type ordersPage struct {
 	list     *fyne.Container
 }
 
-// showOrders opens the list of orders for the manager and the administrator.
-// It returns nil if the orders cannot be read.
 func (a *App) showOrders() *ordersPage {
 	p := &ordersPage{app: a, list: container.NewVBox()}
 	if !p.reload() {
@@ -41,10 +40,7 @@ func (a *App) showOrders() *ordersPage {
 			newButton("Удалить заказ", p.deleteSelected))
 		top = container.NewVBox(top, container.NewPadded(buttons))
 	}
-	head := container.NewGridWithColumns(orderColumns,
-		newBoldLabel("№"), newBoldLabel("Артикулы"), newBoldLabel("Статус"),
-		newBoldLabel("Адрес пункта выдачи"), newBoldLabel("Дата заказа"), newBoldLabel("Дата выдачи"))
-	a.setPage("Заказы", container.NewVBox(top, background(colorAdditional, head)), container.NewVScroll(p.list))
+	a.setPage("Заказы", top, container.NewVScroll(p.list))
 	return p
 }
 
@@ -72,14 +68,16 @@ func (p *ordersPage) row(order entity.Order) *selectable {
 	for i, line := range order.Lines {
 		articles[i] = line.Article
 	}
-	cells := container.NewGridWithColumns(orderColumns,
-		newWrappedLabel(fmt.Sprint(order.ID)),
-		newWrappedLabel(strings.Join(articles, ", ")),
-		newWrappedLabel(order.Status),
-		newWrappedLabel(order.Address),
-		newWrappedLabel(order.OrderedOn.Format(uiDateLayout)),
-		newWrappedLabel(order.DeliverOn.Format(uiDateLayout)))
-	return newSelectable(colorWhite, cells,
+	details := bordered(container.NewVBox(
+		newBoldLabel("Артикул заказа: "+strings.Join(articles, ", ")),
+		newWrappedLabel("Статус заказа: "+order.Status),
+		newWrappedLabel("Адрес пункта выдачи: "+order.Address),
+		newWrappedLabel("Дата заказа: "+order.OrderedOn.Format(uiDateLayout))))
+	size := canvas.NewRectangle(color.Transparent)
+	size.SetMinSize(fyne.NewSize(discountBoxWidth, 0))
+	label := widget.NewLabelWithStyle("Дата доставки:\n"+order.DeliverOn.Format(uiDateLayout), fyne.TextAlignCenter, fyne.TextStyle{Bold: true})
+	delivery := bordered(container.NewStack(size, container.NewCenter(label)))
+	return newSelectable(colorWhite, container.NewBorder(nil, nil, nil, delivery, details),
 		func() {
 			p.selected = order.ID
 			for id, row := range p.rows {
@@ -109,7 +107,6 @@ func (p *ordersPage) deleteSelected() {
 	})
 }
 
-// composition writes the order lines as «article, quantity, ...».
 func composition(lines []entity.OrderLine) string {
 	parts := make([]string, len(lines))
 	for i, line := range lines {

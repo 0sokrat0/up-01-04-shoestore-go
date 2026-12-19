@@ -13,12 +13,15 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"shoestore/internal/entity"
-	"shoestore/internal/repo/persistent/lookup"
-	"shoestore/internal/repo/persistent/order"
-	"shoestore/internal/repo/persistent/product"
-	"shoestore/internal/repo/persistent/user"
+	lookuprepo "shoestore/internal/repo/persistent/lookup"
+	orderrepo "shoestore/internal/repo/persistent/order"
+	productrepo "shoestore/internal/repo/persistent/product"
+	userrepo "shoestore/internal/repo/persistent/user"
 	"shoestore/internal/repo/photo"
-	"shoestore/internal/usecase"
+	"shoestore/internal/usecase/auth"
+	"shoestore/internal/usecase/lookup"
+	"shoestore/internal/usecase/order"
+	"shoestore/internal/usecase/product"
 	"shoestore/pkg/postgres"
 )
 
@@ -45,10 +48,10 @@ func newTestApp(t *testing.T) *App {
 	fyneApp.Settings().SetTheme(NewTheme())
 	photos := photo.NewFolder(imagesDir)
 	uc := UseCases{
-		Auth:     usecase.NewAuth(user.Users{DB: db}),
-		Products: usecase.NewProducts(product.Products{DB: db}, photos),
-		Orders:   usecase.NewOrders(order.Orders{DB: db}),
-		Lookups:  usecase.NewLookups(lookup.Lookups{DB: db}),
+		Auth:     auth.New(userrepo.Users{DB: db}),
+		Products: product.New(productrepo.Products{DB: db}, photos),
+		Orders:   order.New(orderrepo.Orders{DB: db}),
+		Lookups:  lookup.New(lookuprepo.Lookups{DB: db}),
 	}
 	return New(fyneApp, uc, filepath.Join(imagesDir, "icon.png"))
 }
