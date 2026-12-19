@@ -43,7 +43,9 @@ make run
 make test
 ```
 
-`make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images`, `make migrate` применяет миграции вручную, `make db-down` удаляет базу.
+Миграции применяет сам `make run`, поэтому тесты запускают после первого запуска приложения.
+
+`make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images`, `make db-down` удаляет базу.
 
 Запросы меняют в `internal/repo/persistent/*/queries`, затем выполняют `sqlc generate`. Новая миграция — файлы `migrations/<время>_<имя>.up.sql` и `.down.sql`.
 

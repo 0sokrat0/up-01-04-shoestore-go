@@ -4,7 +4,7 @@ export SDKROOT ?= /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk
 
 WIN_CC = x86_64-w64-mingw32-gcc
 
-.PHONY: run test build build-win generate db-up db-down migrate release
+.PHONY: run test build build-win generate db-up db-down release
 
 run:
 	go run ./cmd/app
@@ -27,10 +27,6 @@ generate:
 
 db-up:
 	docker compose up -d --wait db
-	go run ./cmd/migrate
 
 db-down:
 	docker compose down -v
-
-migrate:
-	go run ./cmd/migrate
