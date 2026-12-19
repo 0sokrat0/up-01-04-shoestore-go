@@ -25,7 +25,6 @@
 | `internal/controller/gui` | главное окно Fyne и связка страниц |
 | `internal/controller/gui/{login,product,order}` | окна по сущностям |
 | `internal/controller/gui/ui` | общее: тема, виджеты, окно с диалогами |
-| `internal/controller/gui/guitest` | заготовки для тестов окон |
 | `pkg/postgres`, `pkg/imaging` | пул соединений, уменьшение картинок |
 | `migrations` | схема и начальные данные; встроены в программу, применяются при запуске (`internal/app/migrate.go`, golang-migrate) |
 | `sqlc.yaml` | настройки генерации кода запросов |
@@ -40,10 +39,9 @@
 ```bash
 make db-up
 make run
-make test
 ```
 
-Миграции применяет сам `make run`, поэтому тесты запускают после первого запуска приложения.
+Миграции применяет сам `make run`.
 
 `make generate` пересобирает код sqlc, `make build-win` собирает `bin/ShoeStore.exe`, `make release` пакует его вместе с `images`, `make db-down` удаляет базу.
 
@@ -51,4 +49,3 @@ make test
 
 Fyne использует cgo, `Makefile` включает его и выбирает SDK macOS 15. Готовая сборка для Windows лежит в `release/ShoeStore-win-x64.zip`: `ShoeStore.exe` запускают рядом с папкой `images`.
 
-Тесты репозиториев и окон идут на базе из `docker-compose.yml` и пропускаются, если она недоступна.

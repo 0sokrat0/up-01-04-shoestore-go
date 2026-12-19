@@ -4,13 +4,10 @@ export SDKROOT ?= /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk
 
 WIN_CC = x86_64-w64-mingw32-gcc
 
-.PHONY: run test build build-win generate db-up db-down release
+.PHONY: run build build-win generate db-up db-down release
 
 run:
 	go run ./cmd/app
-
-test:
-	go test -p 1 ./...
 
 build:
 	go build -o bin/ShoeStore ./cmd/app
